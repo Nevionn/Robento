@@ -29,8 +29,7 @@ export default function NavBar({ activeView, setActiveView }: NavBarProps) {
 	const { t } = useTranslation();
 
 	useEffect(() => {
-		let unlistenCreated: (() => void) | undefined;
-		let unlistenDeleted: (() => void) | undefined;
+		const unlisteners: (() => void)[] = [];
 		let cancelled = false;
 
 		async function init() {
@@ -47,13 +46,18 @@ export default function NavBar({ activeView, setActiveView }: NavBarProps) {
 
 				if (cancelled) return;
 
-				unlistenCreated = await listen("group-created", updateHasGroups);
+				for (const event of [
+					"group-created",
+					"group-deleted",
+					"all-groups-deleted",
+				]) {
+					const unlisten = await listen(event, updateHasGroups);
+					if (cancelled) {
+						unlisten();
+						return;
+					}
 
-				unlistenDeleted = await listen("group-deleted", updateHasGroups);
-
-				if (cancelled) {
-					unlistenCreated();
-					unlistenDeleted();
+					unlisteners.push(unlisten);
 				}
 			} catch (error) {
 				console.error("Не удалось инициализировать навигацию:", error);
@@ -64,8 +68,9 @@ export default function NavBar({ activeView, setActiveView }: NavBarProps) {
 
 		return () => {
 			cancelled = true;
-			unlistenCreated?.();
-			unlistenDeleted?.();
+			for (const unlisten of unlisteners) {
+				unlisten();
+			}
 		};
 	}, [checkHasGroups]);
 

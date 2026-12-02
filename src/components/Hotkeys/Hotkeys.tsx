@@ -19,6 +19,10 @@ export default function Hotkeys() {
 			keys: ["Shift", "R"],
 		},
 		{
+			id: "deleteAllGroups",
+			keys: ["Shift", "D"],
+		},
+		{
 			id: "toggleWindow",
 			keys: ["Alt", "Space"],
 		},

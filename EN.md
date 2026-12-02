@@ -19,6 +19,7 @@ Supported languages: English and Russian.
 | Create a new group        |  `Shift + G`  |
 | Edit the selected group   |      `R`      |
 | Delete the selected group |  `Shift + R`  |
+| Delete all groups and shortcuts (with confirmation) | `Shift + D` |
 | Show / hide the window    | `Alt + Space` |
 
 # Tech Stack

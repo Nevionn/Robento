@@ -19,6 +19,7 @@ import BentoGroupCard from "../BentoGroupCard/BentoGroupCard";
 import Hotkeys from "../Hotkeys/Hotkeys";
 import { CreateGroupModal } from "../modals/CreateGroupModal/CreateGroupModal";
 import { CreateShortcutModal } from "../modals/CreateShortcutModal/CreateShortcutModal";
+import { DeleteAllGroupsModal } from "../modals/DeleteAllGroupsModal/DeleteAllGroupsModal";
 import { EditShortcutModal } from "../modals/EditShortcutModal/EditShortcutModal";
 
 import styles from "./BentoGrid.module.css";
@@ -62,14 +63,21 @@ export default function BentoGrid() {
 	const [isCreateShortcutModalOpen, setIsCreateShortcutModalOpen] =
 		useState(false);
 
+	const [isDeleteAllModalOpen, setIsDeleteAllModalOpen] = useState(false);
+
 	const [searchQuery, setSearchQuery] = useState("");
 	const filteredGroups = filterBentoGroups(groups, searchQuery);
 	const isSearchActive = searchQuery.trim().length > 0;
 
-	const { loadGroups, createGroup, updateGroupTitle, deleteGroup } =
-		useBentoGroups({
-			setGroups,
-		});
+	const {
+		loadGroups,
+		createGroup,
+		updateGroupTitle,
+		deleteGroup,
+		deleteAllGroups,
+	} = useBentoGroups({
+		setGroups,
+	});
 	const { loadShortcuts, createShortcut, updateShortcut, deleteShortcut } =
 		useBentoShortcuts({
 			setGroups,
@@ -116,13 +124,42 @@ export default function BentoGrid() {
 		[deleteGroup],
 	);
 
+	const openDeleteAllModal = useCallback(() => {
+		if (
+			loading ||
+			groups.length === 0 ||
+			isCreateModalOpen ||
+			isCreateShortcutModalOpen ||
+			editingShortcut
+		) {
+			return;
+		}
+
+		setIsDeleteAllModalOpen(true);
+	}, [
+		loading,
+		groups.length,
+		isCreateModalOpen,
+		isCreateShortcutModalOpen,
+		editingShortcut,
+	]);
+
+	const handleDeleteAllGroups = useCallback(async () => {
+		await deleteAllGroups();
+
+		setFocusedGroupId(null);
+		setSearchQuery("");
+	}, [deleteAllGroups]);
+
 	useBentoKeyboardShortcuts({
 		focusedGroupId,
 		focusedShortcutId: null,
+		enabled: !isDeleteAllModalOpen,
 
 		onCreateGroup: openCreateModal,
 		onEditGroup: openEditModal,
 		onDeleteGroup: handleDeleteGroup,
+		onDeleteAllGroups: openDeleteAllModal,
 		onAddShortcut: openCreateShortcutModal,
 	});
 
@@ -266,6 +303,13 @@ export default function BentoGrid() {
 					});
 				}}
 			/>
+
+			{isDeleteAllModalOpen && (
+				<DeleteAllGroupsModal
+					onClose={() => setIsDeleteAllModalOpen(false)}
+					onConfirm={handleDeleteAllGroups}
+				/>
+			)}
 
 			<EditShortcutModal
 				isOpen={editingShortcut !== null}

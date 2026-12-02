@@ -31,7 +31,15 @@
     "createGroup": "Create a new group",
     "editGroup": "Edit selected group",
     "deleteGroup": "Delete selected group",
+    "deleteAllGroups": "Delete all groups and shortcuts",
     "toggleWindow": "Show/hide window"
+  },
+  "DeleteAllGroupsModal": {
+    "title": "Delete all groups and shortcuts?",
+    "description": "All groups and shortcuts will be deleted. This action cannot be undone.",
+    "confirm": "Delete all",
+    "deleting": "Deleting…",
+    "error": "Could not delete groups and shortcuts. Try again."
   },
   "CreateGroupModal": {
     "editTitle": "Edit group",

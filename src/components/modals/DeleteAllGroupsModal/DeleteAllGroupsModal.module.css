@@ -1,0 +1,16 @@
+.dialog {
+    width: calc(100% - 40px);
+}
+
+.dialog::backdrop {
+    background: rgba(17, 17, 27, 0.7);
+}
+
+.deleteButton {
+    background: #792d46;
+    border-color: #a74964;
+}
+
+.deleteButton:hover:not(:disabled) {
+    background: #943a55;
+}
