@@ -34,6 +34,11 @@ export interface Shortcut {
 	icon: string | null;
 }
 
+export interface ShortcutMoveProps {
+	moveTargets: Pick<BentoGroup, "id" | "title">[];
+	onMoveShortcut: (id: string, targetId: string) => Promise<void>;
+}
+
 export interface BentoGroup {
 	id: string;
 	title: string;
@@ -66,6 +71,7 @@ export default function BentoGrid() {
 	const [isDeleteAllModalOpen, setIsDeleteAllModalOpen] = useState(false);
 
 	const [searchQuery, setSearchQuery] = useState("");
+	const moveTargets = groups.map(({ id, title }) => ({ id, title }));
 	const filteredGroups = filterBentoGroups(groups, searchQuery);
 	const isSearchActive = searchQuery.trim().length > 0;
 
@@ -78,10 +84,13 @@ export default function BentoGrid() {
 	} = useBentoGroups({
 		setGroups,
 	});
-	const { loadShortcuts, createShortcut, updateShortcut, deleteShortcut } =
-		useBentoShortcuts({
-			setGroups,
-		});
+	const {
+		loadShortcuts,
+		createShortcut,
+		updateShortcut,
+		deleteShortcut,
+		moveShortcut,
+	} = useBentoShortcuts({ setGroups });
 
 	const { handleDragEnd, collisionDetection } = useBentoDragAndDrop({
 		groups,
@@ -258,6 +267,8 @@ export default function BentoGrid() {
 								group={group}
 								isSelected={focusedGroupId === group.id}
 								onSelect={setFocusedGroupId}
+								moveTargets={moveTargets}
+								onMoveShortcut={(id, targetId) => moveShortcut(groups, id, targetId)}
 								onDeleteShortcut={deleteShortcut}
 								onEditShortcut={setEditingShortcut}
 								onEditGroup={openEditModal}

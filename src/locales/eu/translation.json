@@ -83,6 +83,8 @@
   "ShortcutContextMenu": {
     "launch": "Launch",
     "edit": "Edit",
+    "move": "Move",
+    "moveError": "Could not move shortcut",
     "delete": "Delete"
   },
   "actionButton": {

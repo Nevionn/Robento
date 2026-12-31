@@ -1,9 +1,9 @@
 import { rectSortingStrategy, SortableContext } from "@dnd-kit/sortable";
 
-import type { Shortcut } from "../BentoGrid/BentoGrid";
+import type { Shortcut, ShortcutMoveProps } from "../BentoGrid/BentoGrid";
 import SortableShortcut from "../SortableShortcut/SortableShortcut";
 
-interface Props {
+interface Props extends ShortcutMoveProps {
 	groupId: string;
 	shortcuts: Shortcut[];
 	onDeleteShortcut: (id: string) => Promise<void>;
@@ -21,6 +21,8 @@ interface Props {
 export default function ShortcutGrid({
 	groupId,
 	shortcuts,
+	moveTargets,
+	onMoveShortcut,
 	onDeleteShortcut,
 	onEditShortcut,
 }: Props) {
@@ -37,6 +39,8 @@ export default function ShortcutGrid({
 					name={shortcut.name}
 					icon={shortcut.icon}
 					target={shortcut.target}
+					moveTargets={moveTargets}
+					onMoveShortcut={onMoveShortcut}
 					onDelete={onDeleteShortcut}
 					onEdit={() => onEditShortcut(shortcut)}
 				/>

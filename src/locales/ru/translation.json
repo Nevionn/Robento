@@ -83,6 +83,8 @@
   "ShortcutContextMenu": {
     "launch": "Запустить",
     "edit": "Редактировать",
+    "move": "Перенести",
+    "moveError": "Не удалось перенести ярлык",
     "delete": "Удалить"
   },
   "actionButton": {
