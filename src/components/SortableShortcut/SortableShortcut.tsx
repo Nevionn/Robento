@@ -3,10 +3,11 @@ import { CSS } from "@dnd-kit/utilities";
 import { invoke } from "@tauri-apps/api/core";
 import { useState } from "react";
 
+import type { ShortcutMoveProps } from "../BentoGrid/BentoGrid";
 import ShortcutContextMenu from "../ShortcutContextMenu/ShortcutContextMenu";
 import styles from "./SortableShortcut.module.css";
 
-interface Props {
+interface Props extends ShortcutMoveProps {
 	id: string;
 	groupId: string;
 	name: string;
@@ -33,6 +34,8 @@ export default function SortableShortcut({
 	name,
 	icon,
 	target,
+	moveTargets,
+	onMoveShortcut,
 	onDelete,
 	onEdit,
 }: Props) {
@@ -123,6 +126,8 @@ export default function SortableShortcut({
 					y={contextMenu.y}
 					onClose={() => setContextMenu(null)}
 					onLaunch={handleLaunchViaContext}
+					moveTargets={moveTargets.filter((group) => group.id !== groupId)}
+					onMove={(targetId) => onMoveShortcut(id, targetId)}
 					onDelete={handleDeleteViaContext}
 					onEdit={handleEditViaContext}
 				/>

@@ -3,10 +3,12 @@ import { useEffect } from "react";
 interface UseBentoKeyboardShortcutsParams {
 	focusedGroupId: string | null;
 	focusedShortcutId: string | null;
+	enabled?: boolean; // управляет всеми горячими клавишами Bento-сетки. По умолчанию он равен true
 
 	onCreateGroup(): void;
 	onEditGroup(id: string): void;
 	onDeleteGroup(id: string): void;
+	onDeleteAllGroups(): void;
 	onAddShortcut(): void;
 }
 
@@ -16,6 +18,7 @@ interface UseBentoKeyboardShortcutsParams {
  * Shift + G — создать новую группу.
  * R        — редактировать выбранную группу.
  * Shift + R — удалить выбранную группу.
+ * Shift + D — удалить все группы и ярлыки.
  * Shift + F — создать ярлык в активной группе.
  *
  * Хук не управляет состоянием групп.
@@ -25,12 +28,16 @@ interface UseBentoKeyboardShortcutsParams {
 export function useBentoKeyboardShortcuts({
 	focusedGroupId,
 	focusedShortcutId,
+	enabled = true,
 	onCreateGroup,
 	onEditGroup,
 	onDeleteGroup,
+	onDeleteAllGroups,
 	onAddShortcut,
 }: UseBentoKeyboardShortcutsParams) {
 	useEffect(() => {
+		if (!enabled) return;
+
 		function handleKeyDown(event: KeyboardEvent) {
 			if (event.repeat) return;
 
@@ -63,6 +70,13 @@ export function useBentoKeyboardShortcuts({
 				return;
 			}
 
+			// Shift + D — удалить все группы и ярлыки
+			if (event.shiftKey && event.code === "KeyD") {
+				event.preventDefault();
+				onDeleteAllGroups();
+				return;
+			}
+
 			// Shift + F — добавить ярлык в активную группу
 			if (event.shiftKey && event.code === "KeyF") {
 				if (!focusedGroupId || focusedShortcutId) {
@@ -91,11 +105,13 @@ export function useBentoKeyboardShortcuts({
 			window.removeEventListener("keydown", handleKeyDown);
 		};
 	}, [
+		enabled,
 		focusedGroupId,
 		focusedShortcutId,
 		onCreateGroup,
 		onEditGroup,
 		onDeleteGroup,
+		onDeleteAllGroups,
 		onAddShortcut,
 	]);
 }

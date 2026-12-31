@@ -25,6 +25,8 @@ interface SavedShortcut {
  * createShortcut: Создаёт ярлык в БД и добавляет его в локальную группу.
  * loadShortcuts: Загружает все ярлыки одним запросом и распределяет их по группам.
  * updateShortcutsOrder: Сохраняет порядок ярлыков в БД.
+ * moveShortcut: Переносит ярлык в конец выбранной группы, сохраняет порядок
+ * ярлыков в обеих группах в БД и обновляет локальное состояние.
  * deleteShortcut: Удаляет ярлык из БД и локального состояния.
  */
 
@@ -138,6 +140,52 @@ export function useBentoShortcuts({ setGroups }: UseBentoShortcutsParams) {
 		[],
 	);
 
+	const moveShortcut = useCallback(
+		async (groups: BentoGroup[], id: string, targetId: string) => {
+			const source = groups.find((group) =>
+				group.shortcuts.some((shortcut) => shortcut.id === id),
+			);
+			const target = groups.find((group) => group.id === targetId);
+			if (!source || !target || source === target) return;
+
+			function transfer(current: BentoGroup[]) {
+				const shortcut = current
+					.find((group) => group.id === source?.id)
+					?.shortcuts.find((item) => item.id === id);
+				if (!shortcut || !current.some((group) => group.id === targetId)) {
+					return current;
+				}
+
+				return current.map((group) => {
+					if (group.id === source?.id) {
+						return {
+							...group,
+							shortcuts: group.shortcuts.filter((item) => item.id !== id),
+						};
+					}
+					if (group.id === targetId) {
+						return { ...group, shortcuts: [...group.shortcuts, shortcut] };
+					}
+					return group;
+				});
+			}
+
+			const order = transfer(groups)
+				.filter((group) => group.id === source.id || group.id === targetId)
+				.flatMap((group) =>
+					group.shortcuts.map((item, sortOrder) => ({
+						id: item.id,
+						groupId: group.id,
+						sortOrder,
+					})),
+				);
+
+			await updateShortcutsOrder(order);
+			setGroups(transfer);
+		},
+		[setGroups, updateShortcutsOrder],
+	);
+
 	const deleteShortcut = useCallback(
 		async (id: string) => {
 			try {
@@ -162,6 +210,7 @@ export function useBentoShortcuts({ setGroups }: UseBentoShortcutsParams) {
 		loadShortcuts,
 		updateShortcut,
 		updateShortcutsOrder,
+		moveShortcut,
 		deleteShortcut,
 	};
 }

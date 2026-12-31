@@ -2,11 +2,11 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { Pencil } from "lucide-react";
 
-import type { BentoGroup, Shortcut } from "../BentoGrid/BentoGrid";
+import type { BentoGroup, Shortcut, ShortcutMoveProps } from "../BentoGrid/BentoGrid";
 import ShortcutGrid from "../ShortcutGrid/ShortcutGrid";
 import styles from "./BentoGroupCard.module.css";
 
-interface Props {
+interface Props extends ShortcutMoveProps {
 	group: BentoGroup;
 	isSelected: boolean;
 	onSelect: (id: string) => void;
@@ -29,6 +29,8 @@ export default function BentoGroupCard({
 	group,
 	isSelected,
 	onSelect,
+	moveTargets,
+	onMoveShortcut,
 	onDeleteShortcut,
 	onEditShortcut,
 	onEditGroup,
@@ -80,6 +82,8 @@ export default function BentoGroupCard({
 				<ShortcutGrid
 					groupId={group.id}
 					shortcuts={group.shortcuts}
+					moveTargets={moveTargets}
+					onMoveShortcut={onMoveShortcut}
 					onDeleteShortcut={onDeleteShortcut}
 					onEditShortcut={onEditShortcut}
 				/>
